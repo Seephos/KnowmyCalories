@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>MakroLokal – Kalorienzähler</title>
+<title>Trackalories – Kalorienzähler</title>
 <style>
   :root {
     --bg: #f4f6f4;
@@ -28,6 +28,8 @@
     --fat-soft: #f8e7eb;
     --fiber: #4b8a52;
     --fiber-soft: #e6f2e7;
+    --sport: #6b4fc2;
+    --sport-soft: #eeeafb;
     --danger: #b53f3a;
     --danger-soft: #fae8e7;
     --warning: #b87518;
@@ -63,6 +65,8 @@
     --fat-soft: #382127;
     --fiber: #72b579;
     --fiber-soft: #1d3120;
+    --sport: #a78bfa;
+    --sport-soft: #27203d;
     --danger: #e16d67;
     --danger-soft: #3a1f1e;
     --warning: #e0a347;
@@ -675,6 +679,8 @@
   }
   .badge-meal { background: var(--accent-soft); color: var(--accent); }
   .badge-food { background: var(--protein-soft); color: var(--protein); }
+  .badge-sport { background: var(--sport-soft); color: var(--sport); }
+  .slot-card-sport { border-left: 3px solid var(--sport); }
   .badge-ok { background: var(--ok-soft); color: var(--ok); }
   .badge-warn { background: var(--warning-soft); color: var(--warning); }
   .badge-danger { background: var(--danger-soft); color: var(--danger); }
@@ -1245,7 +1251,7 @@
             <path d="M15 9l6-6"/>
           </svg>
         </span>
-        <span>MakroLokal</span>
+        <span>Trackalories</span>
       </div>
 
       <nav class="nav-tabs" aria-label="Hauptnavigation">
@@ -1321,9 +1327,14 @@
                     <span class="lbl">Gegessen</span>
                     <span class="val num" id="sum-kcal">0 kcal</span>
                   </div>
+                  <div class="kcal-stat" id="sum-sport-stat">
+                    <span class="lbl">Sport</span>
+                    <span class="val num" id="sum-sport" style="color:var(--sport)">+0 kcal</span>
+                  </div>
                   <div class="kcal-stat">
-                    <span class="lbl">Tagesziel</span>
+                    <span class="lbl">Tagesbedarf</span>
                     <span class="val num" id="sum-target">2.400 kcal</span>
+                    <span class="small subtle num hide" id="sum-target-breakdown"></span>
                   </div>
                   <div class="kcal-stat">
                     <span class="lbl" id="sum-diff-lbl">Offen</span>
@@ -1608,6 +1619,7 @@
                 <th>Datum</th>
                 <th class="r">Einträge</th>
                 <th class="r">kcal</th>
+                <th class="r">Sport</th>
                 <th class="r">Diff. zum Ziel</th>
                 <th class="r">Protein</th>
                 <th class="r">KH</th>
@@ -1777,24 +1789,27 @@
           <input type="date" id="log-entry-date" class="input">
         </div>
         <div class="field">
-          <label for="log-entry-slot">Mahlzeitentyp</label>
+          <label for="log-entry-slot">Kategorie</label>
           <select id="log-entry-slot">
             <option value="Frühstück">Frühstück</option>
             <option value="Mittagessen">Mittagessen</option>
             <option value="Abendessen">Abendessen</option>
             <option value="Snacks">Snacks</option>
+            <option value="Sport">Sport</option>
           </select>
         </div>
       </div>
 
-      <div id="log-picker-section">
-        <div class="between mb-1">
-          <div class="segmented" id="log-source-toggle">
-            <button type="button" data-source="food" class="active">Lebensmittel</button>
-            <button type="button" data-source="meal">Mahlzeiten / Rezepte</button>
-          </div>
-          <span class="small subtle" id="log-picker-count"></span>
+      <div id="log-source-row" class="between mb-1">
+        <div class="segmented" id="log-source-toggle">
+          <button type="button" data-source="food" class="active">Lebensmittel</button>
+          <button type="button" data-source="meal">Mahlzeiten / Rezepte</button>
+          <button type="button" data-source="sport">Sport</button>
         </div>
+        <span class="small subtle" id="log-picker-count"></span>
+      </div>
+
+      <div id="log-picker-section">
         <div class="search-wrap mb-1">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input type="text" id="log-search" class="input" placeholder="Suchen …">
@@ -1820,6 +1835,24 @@
         </div>
         <div class="chip-row mt-1" id="log-qty-chips"></div>
         <div class="preview-box mt-2" id="log-preview"></div>
+      </div>
+
+      <div id="log-sport-section" class="hide">
+        <div class="grid-2">
+          <div class="field">
+            <label for="log-sport-name">Sportaktivität *</label>
+            <input type="text" id="log-sport-name" class="input" placeholder="z. B. Krafttraining, Laufen, Radfahren">
+          </div>
+          <div class="field">
+            <label for="log-sport-kcal">Verbrannte Kalorien (kcal) *</label>
+            <input type="text" inputmode="decimal" id="log-sport-kcal" class="input num" placeholder="z. B. 350">
+          </div>
+        </div>
+        <div class="field mt-1">
+          <label for="log-sport-note">Notiz (optional)</label>
+          <input type="text" id="log-sport-note" class="input" placeholder="z. B. 60 min">
+        </div>
+        <div class="preview-box mt-2" id="log-sport-preview"></div>
       </div>
     </div>
     <div class="modal-footer">
@@ -2049,7 +2082,11 @@
 
   const STORAGE_KEY = 'makrolokal_v1_state';
   const SCHEMA_VERSION = 1;
-  const SLOTS = ['Frühstück', 'Mittagessen', 'Abendessen', 'Snacks'];
+  const SPORT_SLOT = 'Sport';
+  const SLOTS = ['Frühstück', 'Mittagessen', 'Abendessen', 'Snacks', SPORT_SLOT];
+  function isSportEntry(e) {
+    return !!e && (e.type === 'sport' || e.slot === SPORT_SLOT);
+  }
   const FOOD_CATEGORIES = [
     'Fleisch & Fisch',
     'Getreide & Beilagen',
@@ -2341,13 +2378,19 @@
 
   function calcDayTotals(dateIso) {
     const entries = state.logs.filter((l) => l.date === dateIso);
-    const t = { count: entries.length, kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
+    const t = { count: entries.length, foodCount: 0, sportCount: 0, kcal: 0, sportKcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
     for (const e of entries) {
-      t.kcal += Number(e.kcal) || 0;
-      t.protein += Number(e.protein) || 0;
-      t.carbs += Number(e.carbs) || 0;
-      t.fat += Number(e.fat) || 0;
-      t.fiber += Number(e.fiber) || 0;
+      if (isSportEntry(e)) {
+        t.sportCount++;
+        t.sportKcal += Math.max(0, Number(e.kcal) || 0);
+      } else {
+        t.foodCount++;
+        t.kcal += Number(e.kcal) || 0;
+        t.protein += Number(e.protein) || 0;
+        t.carbs += Number(e.carbs) || 0;
+        t.fat += Number(e.fat) || 0;
+        t.fiber += Number(e.fiber) || 0;
+      }
     }
     return t;
   }
@@ -2504,9 +2547,10 @@
 
     const t = calcDayTotals(activeDate);
     const g = state.goals;
-    const diff = g.kcal - t.kcal;
-    const pct = g.kcal > 0 ? Math.min(1, t.kcal / g.kcal) : 0;
-    const over = t.kcal > g.kcal && g.kcal > 0;
+    const effectiveTarget = g.kcal + t.sportKcal;
+    const diff = effectiveTarget - t.kcal;
+    const pct = effectiveTarget > 0 ? Math.min(1, t.kcal / effectiveTarget) : 0;
+    const over = t.kcal > effectiveTarget && effectiveTarget > 0;
 
     // Ring SVG
     const radius = 68;
@@ -2523,11 +2567,21 @@
       <div class="ring-center">
         <div class="ring-main num">${fmtInt(Math.abs(diff))}</div>
         <div class="ring-label">${over ? 'kcal drüber' : 'kcal offen'}</div>
-        <div class="ring-sub ${over ? 'over' : ''} num">${g.kcal > 0 ? Math.round((t.kcal / g.kcal) * 100) : 0} % vom Ziel</div>
+        <div class="ring-sub ${over ? 'over' : ''} num">${effectiveTarget > 0 ? Math.round((t.kcal / effectiveTarget) * 100) : 0} % vom Bedarf</div>
       </div>`;
 
     $('sum-kcal').textContent = `${fmtInt(t.kcal)} kcal`;
-    $('sum-target').textContent = `${fmtInt(g.kcal)} kcal`;
+    const sportEl = $('sum-sport');
+    sportEl.textContent = `+${fmtInt(t.sportKcal)} kcal`;
+    sportEl.style.color = t.sportKcal > 0 ? 'var(--sport)' : 'var(--text-subtle)';
+    $('sum-target').textContent = `${fmtInt(effectiveTarget)} kcal`;
+    const brEl = $('sum-target-breakdown');
+    if (t.sportKcal > 0) {
+      brEl.textContent = `Basis ${fmtInt(g.kcal)} + ${fmtInt(t.sportKcal)}`;
+      brEl.classList.remove('hide');
+    } else {
+      brEl.classList.add('hide');
+    }
     $('sum-diff-lbl').textContent = over ? 'Überschritten' : 'Offen';
     const diffEl = $('sum-diff');
     diffEl.textContent = `${over ? '+' : ''}${fmtInt(Math.abs(diff))} kcal`;
@@ -2561,6 +2615,7 @@
     // Meal slots
     const slotsEl = $('meal-slots-container');
     slotsEl.innerHTML = SLOTS.map((slot) => {
+      const isSport = slot === SPORT_SLOT;
       const entries = state.logs.filter((l) => l.date === activeDate && l.slot === slot);
       const sKcal = entries.reduce((s, e) => s + (Number(e.kcal) || 0), 0);
       const sP = entries.reduce((s, e) => s + (Number(e.protein) || 0), 0);
@@ -2568,43 +2623,46 @@
       const sF = entries.reduce((s, e) => s + (Number(e.fat) || 0), 0);
 
       const rowsHtml = entries.length === 0
-        ? `<div class="slot-empty"><span>Noch nichts eingetragen</span><button class="btn btn-sm btn-ghost" data-add-slot="${escapeHtml(slot)}">+ Eintragen</button></div>`
-        : entries.map((e) => `
-          <div class="log-row">
-            <div>
-              <div class="log-name">
-                <span>${escapeHtml(e.name)}</span>
-                <span class="badge ${e.type === 'meal' ? 'badge-meal' : 'badge-food'}">${e.type === 'meal' ? 'Mahlzeit' : 'Lebensmittel'}</span>
-              </div>
-              <div class="log-sub num">
-                ${fmtDec(e.qty, 2)} ${escapeHtml(e.unit)}${e.note ? ` · ${escapeHtml(e.note)}` : ''}
-              </div>
-            </div>
-            <div class="log-macros num">
-              <div class="log-kcal">${fmtInt(e.kcal)} kcal</div>
-              <div class="log-m-line">P ${fmtDec(e.protein)} · KH ${fmtDec(e.carbs)} · F ${fmtDec(e.fat)}</div>
-            </div>
-            <div class="log-actions">
-              <button class="btn btn-icon-sm btn-ghost" data-edit-log="${e.id}" title="Bearbeiten" aria-label="Bearbeiten">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
-              </button>
-              <button class="btn btn-icon-sm btn-ghost" data-dup-log="${e.id}" title="Duplizieren" aria-label="Duplizieren">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              </button>
-              <button class="btn btn-icon-sm btn-ghost" data-del-log="${e.id}" title="Löschen" aria-label="Löschen" style="color:var(--danger)">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
-              </button>
-            </div>
-          </div>`).join('');
+        ? `<div class="slot-empty"><span>${isSport ? 'Noch keine Sportaktivität eingetragen' : 'Noch nichts eingetragen'}</span><button class="btn btn-sm btn-ghost" data-add-slot="${escapeHtml(slot)}">${isSport ? '+ Aktivität' : '+ Eintragen'}</button></div>`
+        : entries.map((e) => {
+            const sportRow = isSportEntry(e);
+            return `
+              <div class="log-row">
+                <div>
+                  <div class="log-name">
+                    <span>${escapeHtml(e.name)}</span>
+                    <span class="badge ${sportRow ? 'badge-sport' : (e.type === 'meal' ? 'badge-meal' : 'badge-food')}">${sportRow ? 'Sport' : (e.type === 'meal' ? 'Mahlzeit' : 'Lebensmittel')}</span>
+                  </div>
+                  <div class="log-sub num">
+                    ${sportRow ? escapeHtml(e.note || 'Sportaktivität') : `${fmtDec(e.qty, 2)} ${escapeHtml(e.unit)}${e.note ? ` · ${escapeHtml(e.note)}` : ''}`}
+                  </div>
+                </div>
+                <div class="log-macros num">
+                  <div class="log-kcal" ${sportRow ? 'style="color:var(--sport)"' : ''}>${sportRow ? '+' : ''}${fmtInt(e.kcal)} kcal</div>
+                  <div class="log-m-line">${sportRow ? 'zum Tagesbedarf' : `P ${fmtDec(e.protein)} · KH ${fmtDec(e.carbs)} · F ${fmtDec(e.fat)}`}</div>
+                </div>
+                <div class="log-actions">
+                  <button class="btn btn-icon-sm btn-ghost" data-edit-log="${e.id}" title="Bearbeiten" aria-label="Bearbeiten">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  </button>
+                  <button class="btn btn-icon-sm btn-ghost" data-dup-log="${e.id}" title="Duplizieren" aria-label="Duplizieren">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  </button>
+                  <button class="btn btn-icon-sm btn-ghost" data-del-log="${e.id}" title="Löschen" aria-label="Löschen" style="color:var(--danger)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+                  </button>
+                </div>
+              </div>`;
+          }).join('');
 
       return `
-        <div class="slot-card">
+        <div class="slot-card ${isSport ? 'slot-card-sport' : ''}">
           <div class="slot-header">
             <div class="slot-title-wrap">
               <span class="slot-title">${escapeHtml(slot)}</span>
-              ${entries.length ? `<span class="slot-meta num">${fmtInt(sKcal)} kcal · P ${fmtDec(sP)} · KH ${fmtDec(sC)} · F ${fmtDec(sF)}</span>` : ''}
+              ${entries.length ? `<span class="slot-meta num" ${isSport ? 'style="color:var(--sport); font-weight:600"' : ''}>${isSport ? `+${fmtInt(sKcal)} kcal zum Tagesbedarf` : `${fmtInt(sKcal)} kcal · P ${fmtDec(sP)} · KH ${fmtDec(sC)} · F ${fmtDec(sF)}`}</span>` : ''}
             </div>
-            <button class="btn btn-sm btn-soft" data-add-slot="${escapeHtml(slot)}">+ Hinzufügen</button>
+            <button class="btn btn-sm btn-soft" data-add-slot="${escapeHtml(slot)}">${isSport ? '+ Aktivität' : '+ Hinzufügen'}</button>
           </div>
           <div class="slot-body">${rowsHtml}</div>
         </div>`;
@@ -2612,7 +2670,10 @@
 
     // Wire slot events
     slotsEl.querySelectorAll('[data-add-slot]').forEach((b) => {
-      b.addEventListener('click', () => openLogModal({ slot: b.dataset.addSlot }));
+      b.addEventListener('click', () => {
+        const slot = b.dataset.addSlot;
+        openLogModal({ slot, source: slot === SPORT_SLOT ? 'sport' : 'food' });
+      });
     });
     slotsEl.querySelectorAll('[data-edit-log]').forEach((b) => {
       b.addEventListener('click', () => openLogModal({ editId: b.dataset.editLog }));
@@ -2651,7 +2712,7 @@
     for (let i = 6; i >= 0; i--) {
       const dt = shiftISO(activeDate, -i);
       const d = calcDayTotals(dt);
-      if (d.count > 0) days7.push(d);
+      if (d.foodCount > 0) days7.push(d);
     }
     if (days7.length) {
       const avgK = days7.reduce((s, d) => s + d.kcal, 0) / days7.length;
@@ -2695,10 +2756,10 @@
     for (let i = numDays - 1; i >= 0; i--) {
       const iso = shiftISO(endDateIso, -i);
       const t = calcDayTotals(iso);
-      data.push({ iso, ...t });
+      data.push({ iso, ...t, effectiveTarget: Math.max(1, state.goals.kcal + t.sportKcal) });
     }
     const target = Math.max(1, state.goals.kcal);
-    const maxVal = Math.max(target * 1.15, ...data.map((d) => d.kcal), 100);
+    const maxVal = Math.max(target * 1.15, ...data.map((d) => Math.max(d.kcal, d.effectiveTarget)), 100);
     const W = compact ? 320 : 760;
     const H = compact ? 132 : 210;
     const padL = compact ? 4 : 44;
@@ -2725,20 +2786,21 @@
       const h = d.kcal > 0 ? Math.max(3, (d.kcal / maxVal) * innerH) : 0;
       const y = padT + innerH - h;
       const isSelected = d.iso === activeDate;
-      const over = d.kcal > target * 1.05;
-      const fill = d.count === 0 ? 'var(--surface-hover)' : over ? 'var(--danger)' : isSelected ? 'var(--accent)' : 'var(--accent)';
-      const opacity = d.count === 0 ? 1 : isSelected ? 1 : 0.7;
+      const over = d.kcal > d.effectiveTarget * 1.05;
+      const fill = d.foodCount === 0 ? 'var(--surface-hover)' : over ? 'var(--danger)' : 'var(--accent)';
+      const opacity = d.foodCount === 0 ? 1 : isSelected ? 1 : 0.7;
       const dd = parseLocalISO(d.iso);
       const shortLbl = compact
         ? ['So','Mo','Di','Mi','Do','Fr','Sa'][dd.getDay()]
         : (numDays <= 14 ? `${dd.getDate()}.${dd.getMonth() + 1}.` : (idx % 3 === 0 || idx === data.length - 1 ? `${dd.getDate()}.${dd.getMonth() + 1}.` : ''));
       return `
         <g class="chart-bar" data-jump-date="${d.iso}">
-          <title>${formatDateDE(d.iso, true)}: ${fmtInt(d.kcal)} kcal (${fmtDec(d.protein)} g Protein)</title>
+          <title>${formatDateDE(d.iso, true)}: ${fmtInt(d.kcal)} kcal (${fmtDec(d.protein)} g Protein)${d.sportKcal > 0 ? ` · Sport +${fmtInt(d.sportKcal)} kcal (Bedarf ${fmtInt(d.effectiveTarget)} kcal)` : ''}</title>
           <rect x="${x}" y="${padT}" width="${barW}" height="${innerH}" fill="transparent"/>
-          ${d.count === 0
+          ${d.foodCount === 0
             ? `<rect x="${x}" y="${padT + innerH - 3}" width="${barW}" height="3" rx="1.5" fill="var(--border)"/>`
             : `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="3" fill="${fill}" opacity="${opacity}"/>`}
+          ${d.sportKcal > 0 ? `<line x1="${x - 2}" y1="${yOf(d.effectiveTarget)}" x2="${x + barW + 2}" y2="${yOf(d.effectiveTarget)}" stroke="var(--sport)" stroke-width="2" stroke-linecap="round"/>` : ''}
           ${shortLbl ? `<text x="${cx}" y="${H - 7}" text-anchor="middle" font-size="${compact ? 10 : 10.5}" fill="${isSelected ? 'var(--text)' : 'var(--text-subtle)'}" font-weight="${isSelected ? 700 : 400}">${shortLbl}</text>` : ''}
         </g>`;
     }).join('');
@@ -3004,18 +3066,23 @@
       const iso = shiftISO(todayISO(), -i);
       rows.push({ iso, ...calcDayTotals(iso) });
     }
-    const logged = rows.filter((r) => r.count > 0);
+    const logged = rows.filter((r) => r.foodCount > 0);
     const avgKcal = logged.length ? logged.reduce((s, r) => s + r.kcal, 0) / logged.length : 0;
     const avgP = logged.length ? logged.reduce((s, r) => s + r.protein, 0) / logged.length : 0;
     const avgC = logged.length ? logged.reduce((s, r) => s + r.carbs, 0) / logged.length : 0;
     const avgF = logged.length ? logged.reduce((s, r) => s + r.fat, 0) / logged.length : 0;
-    const inRange = logged.filter((r) => state.goals.kcal > 0 && Math.abs(r.kcal - state.goals.kcal) <= state.goals.kcal * 0.1).length;
+    const inRange = logged.filter((r) => {
+      const eff = state.goals.kcal + r.sportKcal;
+      return eff > 0 && Math.abs(r.kcal - eff) <= eff * 0.1;
+    }).length;
+    const hasSportInLogged = logged.some((r) => r.sportKcal > 0);
+    const avgEff = logged.length ? logged.reduce((s, r) => s + state.goals.kcal + r.sportKcal, 0) / logged.length : state.goals.kcal;
 
     $('trend-stats').innerHTML = `
       <div class="stat-card">
         <div class="stat-lbl">Ø Kalorien (geloggte Tage)</div>
         <div class="stat-val num">${logged.length ? fmtInt(avgKcal) : '–'} <span class="small muted">kcal</span></div>
-        <div class="stat-sub num">Ziel: ${fmtInt(state.goals.kcal)} kcal</div>
+        <div class="stat-sub num">${hasSportInLogged ? `Basis: ${fmtInt(state.goals.kcal)} · Ø Bedarf: ${fmtInt(avgEff)} kcal` : `Ziel: ${fmtInt(state.goals.kcal)} kcal`}</div>
       </div>
       <div class="stat-card">
         <div class="stat-lbl">Ø Protein</div>
@@ -3036,23 +3103,27 @@
     renderBarChart($('full-trend-chart'), trendDays, todayISO(), false);
 
     $('trend-tbody').innerHTML = rows.map((r) => {
-      const diff = r.kcal - state.goals.kcal;
+      const eff = state.goals.kcal + r.sportKcal;
+      const diff = r.kcal - eff;
       let status = '<span class="badge">Leer</span>';
-      if (r.count > 0) {
-        if (Math.abs(diff) <= state.goals.kcal * 0.1) status = '<span class="badge badge-ok">Im Ziel</span>';
+      if (r.foodCount > 0) {
+        if (eff > 0 && Math.abs(diff) <= eff * 0.1) status = '<span class="badge badge-ok">Im Ziel</span>';
         else if (diff > 0) status = '<span class="badge badge-danger">Drüber</span>';
         else status = '<span class="badge badge-warn">Unter Ziel</span>';
+      } else if (r.sportCount > 0) {
+        status = '<span class="badge badge-sport">Nur Sport</span>';
       }
       return `
         <tr style="cursor:pointer" data-row-date="${r.iso}">
           <td class="bold">${formatDateDE(r.iso, true)}</td>
           <td class="r num muted">${r.count}</td>
-          <td class="r num bold">${r.count ? fmtInt(r.kcal) : '–'}</td>
-          <td class="r num ${r.count ? (diff > state.goals.kcal * 0.1 ? 'text-danger' : 'muted') : 'subtle'}">${r.count ? (diff > 0 ? '+' : '') + fmtInt(diff) : '–'}</td>
-          <td class="r num">${r.count ? fmtDec(r.protein) + ' g' : '–'}</td>
-          <td class="r num">${r.count ? fmtDec(r.carbs) + ' g' : '–'}</td>
-          <td class="r num">${r.count ? fmtDec(r.fat) + ' g' : '–'}</td>
-          <td class="r num muted">${r.count ? fmtDec(r.fiber) + ' g' : '–'}</td>
+          <td class="r num bold">${r.foodCount ? fmtInt(r.kcal) : '–'}</td>
+          <td class="r num" style="color:${r.sportKcal > 0 ? 'var(--sport)' : 'var(--text-subtle)'}">${r.sportKcal > 0 ? '+' + fmtInt(r.sportKcal) : '–'}</td>
+          <td class="r num ${r.foodCount ? (diff > eff * 0.1 ? 'text-danger' : 'muted') : 'subtle'}">${r.foodCount ? (diff > 0 ? '+' : '') + fmtInt(diff) : '–'}</td>
+          <td class="r num">${r.foodCount ? fmtDec(r.protein) + ' g' : '–'}</td>
+          <td class="r num">${r.foodCount ? fmtDec(r.carbs) + ' g' : '–'}</td>
+          <td class="r num">${r.foodCount ? fmtDec(r.fat) + ' g' : '–'}</td>
+          <td class="r num muted">${r.foodCount ? fmtDec(r.fiber) + ' g' : '–'}</td>
           <td class="r">${status}</td>
         </tr>`;
     }).join('');
@@ -3123,39 +3194,87 @@
   }
 
   // ---------- Modal: Log Entry ----------
+  function updateSportPreview() {
+    const el = $('log-sport-preview');
+    if (!el) return;
+    const date = $('log-entry-date').value || activeDate;
+    const kcal = Math.max(0, parseNum($('log-sport-kcal').value, 0));
+    const base = state.goals.kcal;
+    let existingSport = calcDayTotals(date).sportKcal;
+    if (logModalState.editId) {
+      const old = state.logs.find((l) => l.id === logModalState.editId);
+      if (old && isSportEntry(old) && old.date === date) {
+        existingSport = Math.max(0, existingSport - (Number(old.kcal) || 0));
+      }
+    }
+    const newTotal = base + existingSport + kcal;
+    el.innerHTML = `
+      <div class="small muted">Wird zum Tagesbedarf am ${formatDateDE(date, false)} addiert:</div>
+      <div class="num bold mt-1" style="color:var(--sport); font-size:15px">
+        ${fmtInt(base)} Basis ${existingSport > 0 ? `+ ${fmtInt(existingSport)} bisher ` : ''}+ ${fmtInt(kcal)} Sport = ${fmtInt(newTotal)} kcal
+      </div>`;
+  }
+
   function openLogModal({ editId = null, source = 'food', slot = null, preselectId = null } = {}) {
     logModalState = { editId, source, selectedId: null };
     $('log-entry-date').value = activeDate;
-    $('log-entry-slot').value = slot || guessSlotByTime();
     $('log-search').value = '';
     $('log-note').value = '';
+    $('log-sport-name').value = '';
+    $('log-sport-kcal').value = '';
+    $('log-sport-note').value = '';
+
+    const slotSel = $('log-entry-slot');
+    [...slotSel.options].forEach((o) => { o.disabled = false; });
 
     if (editId) {
       const entry = state.logs.find((l) => l.id === editId);
       if (!entry) return;
-      $('modal-log-title').textContent = 'Eintrag bearbeiten';
-      $('log-entry-date').value = entry.date;
-      $('log-entry-slot').value = entry.slot;
-      $('log-note').value = entry.note || '';
+      $('log-source-row').classList.add('hide');
       $('log-picker-section').classList.add('hide');
-      $('log-edit-banner').classList.remove('hide');
-      $('log-edit-banner').innerHTML = `<strong>${escapeHtml(entry.name)}</strong> (${entry.type === 'meal' ? 'Mahlzeit' : 'Lebensmittel'}) – Menge oder Mahlzeitentyp anpassen.`;
-      $('log-qty-section').classList.remove('hide');
-      logModalState.source = entry.type;
-      logModalState.selectedId = entry.refId;
-      setupQtyControlsForExisting(entry);
+      $('log-entry-date').value = entry.date;
+      slotSel.value = entry.slot;
+
+      if (isSportEntry(entry)) {
+        $('modal-log-title').textContent = 'Sportaktivität bearbeiten';
+        [...slotSel.options].forEach((o) => { o.disabled = o.value !== SPORT_SLOT; });
+        $('log-edit-banner').classList.add('hide');
+        $('log-qty-section').classList.add('hide');
+        $('log-sport-section').classList.remove('hide');
+        $('log-sport-name').value = entry.name || '';
+        $('log-sport-kcal').value = fmtInputNum(entry.kcal || 0);
+        $('log-sport-note').value = entry.note || '';
+        logModalState.source = 'sport';
+        updateSportPreview();
+      } else {
+        $('modal-log-title').textContent = 'Eintrag bearbeiten';
+        [...slotSel.options].forEach((o) => { o.disabled = o.value === SPORT_SLOT; });
+        $('log-note').value = entry.note || '';
+        $('log-sport-section').classList.add('hide');
+        $('log-edit-banner').classList.remove('hide');
+        $('log-edit-banner').innerHTML = `<strong>${escapeHtml(entry.name)}</strong> (${entry.type === 'meal' ? 'Mahlzeit' : 'Lebensmittel'}) – Menge oder Kategorie anpassen.`;
+        $('log-qty-section').classList.remove('hide');
+        logModalState.source = entry.type;
+        logModalState.selectedId = entry.refId;
+        setupQtyControlsForExisting(entry);
+      }
       $('btn-save-log-entry').disabled = false;
       $('btn-save-log-entry').textContent = 'Änderungen speichern';
     } else {
-      $('modal-log-title').textContent = 'Zum Tagesprotokoll hinzufügen';
-      $('log-picker-section').classList.remove('hide');
+      const targetSlot = slot || (source === 'sport' ? SPORT_SLOT : guessSlotByTime());
+      const targetSource = targetSlot === SPORT_SLOT ? 'sport' : source;
+      slotSel.value = targetSlot;
+      $('modal-log-title').textContent = targetSource === 'sport' ? 'Sportaktivität eintragen' : 'Zum Tagesprotokoll hinzufügen';
+      $('log-source-row').classList.remove('hide');
       $('log-edit-banner').classList.add('hide');
       $('btn-save-log-entry').textContent = 'Hinzufügen';
-      setLogSource(source, preselectId);
+      setLogSource(targetSource, preselectId);
     }
 
     openModal('modal-log');
-    if (!editId && !preselectId) setTimeout(() => $('log-search').focus(), 40);
+    if (!editId && !preselectId) {
+      setTimeout(() => $(logModalState.source === 'sport' ? 'log-sport-name' : 'log-search').focus(), 40);
+    }
   }
 
   function guessSlotByTime() {
@@ -3172,6 +3291,25 @@
     document.querySelectorAll('#log-source-toggle button').forEach((b) => {
       b.classList.toggle('active', b.dataset.source === source);
     });
+
+    if (source === 'sport') {
+      $('log-entry-slot').value = SPORT_SLOT;
+      $('modal-log-title').textContent = 'Sportaktivität eintragen';
+      $('log-picker-count').textContent = '';
+      $('log-picker-section').classList.add('hide');
+      $('log-qty-section').classList.add('hide');
+      $('log-sport-section').classList.remove('hide');
+      $('btn-save-log-entry').disabled = false;
+      updateSportPreview();
+      return;
+    }
+
+    if ($('log-entry-slot').value === SPORT_SLOT) {
+      $('log-entry-slot').value = guessSlotByTime();
+    }
+    $('modal-log-title').textContent = 'Zum Tagesprotokoll hinzufügen';
+    $('log-sport-section').classList.add('hide');
+    $('log-picker-section').classList.remove('hide');
     renderLogPickList();
     if (preselectId) {
       selectLogPickItem(preselectId);
@@ -3568,11 +3706,11 @@
     const logs = filterLogsByCsvRange().sort((a, b) => a.date.localeCompare(b.date) || SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot));
     const headers = ['Datum', 'Mahlzeit', 'Typ', 'Name', 'Menge', 'Einheit', 'kcal', 'Protein_g', 'Kohlenhydrate_g', 'Fett_g', 'Ballaststoffe_g', 'Notiz'];
     const rows = logs.map((l) => [
-      l.date, l.slot, l.type === 'meal' ? 'Mahlzeit' : 'Lebensmittel', l.name,
+      l.date, l.slot, l.type === 'sport' ? 'Sport' : (l.type === 'meal' ? 'Mahlzeit' : 'Lebensmittel'), l.name,
       Number(l.qty) || 0, l.unit, Number(l.kcal) || 0, Number(l.protein) || 0,
       Number(l.carbs) || 0, Number(l.fat) || 0, Number(l.fiber) || 0, l.note || ''
     ]);
-    downloadFile(buildCsv(headers, rows, sep), `kalorienzaehler-protokoll-${todayISO()}.csv`, 'text/csv;charset=utf-8');
+    downloadFile(buildCsv(headers, rows, sep), `trackalories-protokoll-${todayISO()}.csv`, 'text/csv;charset=utf-8');
     toast(`Protokoll-CSV exportiert (${rows.length} Zeilen)`);
   }
 
@@ -3580,12 +3718,13 @@
     const sep = getCsvSep();
     const logs = filterLogsByCsvRange();
     const dates = [...new Set(logs.map((l) => l.date))].sort();
-    const headers = ['Datum', 'Eintraege', 'kcal', 'Ziel_kcal', 'Diff_kcal', 'Protein_g', 'Ziel_Protein_g', 'Kohlenhydrate_g', 'Fett_g', 'Ballaststoffe_g'];
+    const headers = ['Datum', 'Eintraege', 'kcal', 'Sport_kcal', 'Basis_Ziel_kcal', 'Bedarf_Gesamt_kcal', 'Diff_kcal', 'Protein_g', 'Ziel_Protein_g', 'Kohlenhydrate_g', 'Fett_g', 'Ballaststoffe_g'];
     const rows = dates.map((dt) => {
       const d = calcDayTotals(dt);
-      return [dt, d.count, round1(d.kcal), state.goals.kcal, round1(d.kcal - state.goals.kcal), round1(d.protein), state.goals.protein, round1(d.carbs), round1(d.fat), round1(d.fiber)];
+      const eff = state.goals.kcal + d.sportKcal;
+      return [dt, d.count, round1(d.kcal), round1(d.sportKcal), state.goals.kcal, round1(eff), round1(d.kcal - eff), round1(d.protein), state.goals.protein, round1(d.carbs), round1(d.fat), round1(d.fiber)];
     });
-    downloadFile(buildCsv(headers, rows, sep), `kalorienzaehler-tagesuebersicht-${todayISO()}.csv`, 'text/csv;charset=utf-8');
+    downloadFile(buildCsv(headers, rows, sep), `trackalories-tagesuebersicht-${todayISO()}.csv`, 'text/csv;charset=utf-8');
     toast(`Tagesübersicht exportiert (${rows.length} Tage)`);
   }
 
@@ -3596,7 +3735,7 @@
       f.name, f.category, f.baseAmount, f.unit, f.gramsPerPiece || 0,
       f.kcal, f.protein, f.carbs, f.fat, f.fiber || 0, f.brand || '', f.fav ? 'Ja' : 'Nein'
     ]);
-    downloadFile(buildCsv(headers, rows, sep), `kalorienzaehler-lebensmittel-${todayISO()}.csv`, 'text/csv;charset=utf-8');
+    downloadFile(buildCsv(headers, rows, sep), `trackalories-lebensmittel-${todayISO()}.csv`, 'text/csv;charset=utf-8');
     toast(`Lebensmittel-CSV exportiert (${rows.length} Einträge)`);
   }
 
@@ -3610,13 +3749,13 @@
         rows.push([m.name, m.category || '', calc.portions, calc.cookedWeight || 0, i.name, i.amount, i.unit, round1(i.nut.kcal), round1(i.nut.protein), round1(i.nut.carbs), round1(i.nut.fat), round1(calc.perPortion.kcal)]);
       }
     }
-    downloadFile(buildCsv(headers, rows, sep), `kalorienzaehler-mahlzeiten-${todayISO()}.csv`, 'text/csv;charset=utf-8');
+    downloadFile(buildCsv(headers, rows, sep), `trackalories-mahlzeiten-${todayISO()}.csv`, 'text/csv;charset=utf-8');
     toast(`Mahlzeiten-CSV exportiert (${rows.length} Zutatenzeilen)`);
   }
 
   function exportJsonBackup() {
     const payload = {
-      app: 'MakroLokal',
+      app: 'Trackalories',
       schemaVersion: SCHEMA_VERSION,
       exportedAt: new Date().toISOString(),
       goals: state.goals,
@@ -3624,7 +3763,7 @@
       meals: state.meals,
       logs: state.logs
     };
-    downloadFile(JSON.stringify(payload, null, 2), `kalorienzaehler-backup-${todayISO()}.json`, 'application/json;charset=utf-8');
+    downloadFile(JSON.stringify(payload, null, 2), `trackalories-backup-${todayISO()}.json`, 'application/json;charset=utf-8');
     toast('JSON-Komplett-Backup gespeichert');
   }
 
@@ -3845,6 +3984,15 @@
     document.querySelectorAll('#log-source-toggle button').forEach((b) => {
       b.addEventListener('click', () => setLogSource(b.dataset.source));
     });
+    $('log-entry-slot').addEventListener('change', (e) => {
+      if (logModalState.editId) return;
+      if (e.target.value === SPORT_SLOT && logModalState.source !== 'sport') setLogSource('sport');
+      else if (e.target.value !== SPORT_SLOT && logModalState.source === 'sport') setLogSource('food');
+    });
+    $('log-sport-kcal').addEventListener('input', updateSportPreview);
+    $('log-entry-date').addEventListener('change', () => {
+      if (logModalState.source === 'sport') updateSportPreview();
+    });
     $('log-search').addEventListener('input', renderLogPickList);
     $('log-qty').addEventListener('input', updateLogPreview);
     $('log-qty-mode').addEventListener('change', () => {
@@ -3871,6 +4019,29 @@
       updateLogPreview();
     });
     $('btn-save-log-entry').addEventListener('click', () => {
+      if (logModalState.source === 'sport') {
+        const name = $('log-sport-name').value.trim();
+        const kcal = parseNum($('log-sport-kcal').value, 0);
+        if (!name) { toast('Bitte den Namen der Aktivität eingeben.'); $('log-sport-name').focus(); return; }
+        if (kcal <= 0) { toast('Bitte verbrannte Kalorien größer 0 eingeben.'); $('log-sport-kcal').focus(); return; }
+        const date = $('log-entry-date').value || activeDate;
+        const note = $('log-sport-note').value.trim();
+        if (logModalState.editId) {
+          const existing = state.logs.find((l) => l.id === logModalState.editId);
+          if (existing) {
+            Object.assign(existing, { date, slot: SPORT_SLOT, type: 'sport', refId: null, name, qty: 1, unit: 'Aktivität', note, kcal: round1(kcal), protein: 0, carbs: 0, fat: 0, fiber: 0 });
+          }
+          toast('Sportaktivität aktualisiert');
+        } else {
+          state.logs.push({ id: uid('log'), date, slot: SPORT_SLOT, type: 'sport', refId: null, name, qty: 1, unit: 'Aktivität', note, kcal: round1(kcal), protein: 0, carbs: 0, fat: 0, fiber: 0 });
+          toast(`„${name}“ (+${fmtInt(kcal)} kcal) eingetragen`);
+        }
+        activeDate = date;
+        saveState();
+        closeModal('modal-log');
+        switchTab('log');
+        return;
+      }
       const res = computeCurrentLogNutrients();
       if (!res || res.qty <= 0) { toast('Bitte eine gültige Menge größer 0 eingeben.'); return; }
       const date = $('log-entry-date').value || activeDate;
